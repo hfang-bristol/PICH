@@ -91,7 +91,7 @@ oDefineNet <- function(network=c("STRING_highest","STRING_high","STRING_medium",
 		
 		## "intersected=TRUE": make sure vertices in nodes and edges are the same
 		g <- oTB2IG(edges=edges, nodes=nodes, directed=FALSE, intersected=TRUE)
-			
+		
     }else if(network %>% stringr::str_detect('PCommonsUN')){
     
 		g <- oRDS('org.Hs.PCommons_UN', placeholder=placeholder, guid=guid, verbose=verbose)

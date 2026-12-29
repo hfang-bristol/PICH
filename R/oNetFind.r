@@ -73,15 +73,17 @@ oNetFind <- function(g, scores)
         warning("No positive nodes")
         subgraph <- graph.empty(n=0, directed=F)
     }else if(length(pos.nodes)==1){
-        subgraph <- oNetInduce(ig, pos.nodes, knn=0, remove.loops=T, largest.comp=T)
+    	warning("only one positive node")
+        subgraph <- oNetInduce(ig, pos.nodes, knn=0, remove.loops=T, largest.comp=T, verbose=F)
         V(subgraph)$type <- 'desired'
         
     }else{
         
-        pos.subgraph <- oNetInduce(ig, pos.nodes, knn=0, remove.loops=T, largest.comp=F)
+        pos.subgraph <- oNetInduce(ig, pos.nodes, knn=0, remove.loops=T, largest.comp=F, verbose=F)
         
         ## Decompose a graph into components
-        conn.comp.graph <- decompose.graph(pos.subgraph)
+        #conn.comp.graph <- decompose.graph(pos.subgraph)
+        conn.comp.graph <- igraph::decompose(pos.subgraph)
         ## Score each component
         #score.comp <- unlist(lapply(lapply(conn.comp.graph,get.vertex.attribute,"score"), sum))
         score.comp <- unlist(lapply(lapply(conn.comp.graph,function(x) as.numeric(V(x)$score)), sum))
@@ -101,7 +103,8 @@ oNetFind <- function(g, scores)
         names(v.id) <- V(ig)$name
         
         ## Convert a graph to an edge list (without the name attribute)
-        edgelist <- get.edgelist(ig, names=F)
+        #edgelist <- get.edgelist(ig, names=F)
+        edgelist <- igraph::as_edgelist(ig, names=F)
         edgelist1 <- edgelist[,1]
         edgelist2 <- edgelist[,2]
         
@@ -123,10 +126,11 @@ oNetFind <- function(g, scores)
         new.edgelist <- cbind(v.name[as.character(edgelist1)], v.name[as.character(edgelist2)])
         
         ## create a graph containing meta-nodes
-        mig <- graph.edgelist(new.edgelist, directed=F)
+        #mig <- graph.edgelist(new.edgelist, directed=F)
+        mig <- igraph::graph_from_edgelist(new.edgelist, directed=F)
         
         ## make sure there are no-loops and multiple edges
-        mig <- simplify(mig, remove.loops=T, remove.multiple=T)
+        mig <- igraph::simplify(mig, remove.loops=T, remove.multiple=T)
         
         ######################################################
         ## append the score attribute to the nodes
@@ -149,7 +153,7 @@ oNetFind <- function(g, scores)
         tmp_score[tmp_score>0] <- 0
         ### append
         V(mig)$score.degree <- score.degree * tmp_score
-         
+        
         ## append the weight attribute to the edges
         E(mig)$weight <- rep(0, length(E(mig)))
         tmp_n1 <- get.edgelist(mig,names=F)[,1]
@@ -157,8 +161,9 @@ oNetFind <- function(g, scores)
         E(mig)$weight <- -(V(mig)[tmp_n1]$score.degree + V(mig)[tmp_n2]$score.degree)
         
         ######################################################
-        if(!is.connected(mig)){
-            decomp.graphs <- decompose.graph(mig)
+        if(!igraph::is_connected(mig)){
+            #decomp.graphs <- decompose.graph(mig)
+            decomp.graphs <- igraph::decompose(mig)
             sum.pos <- lapply(decomp.graphs, function(x) {
                 sum(node.score[names(which(node.score[V(x)$name] > 0))])
             })
@@ -166,7 +171,8 @@ oNetFind <- function(g, scores)
             rm(decomp.graphs)
         }
         
-        mst <- minimum.spanning.tree(mig, weights=E(mig)$weight)
+        #mst <- minimum.spanning.tree(mig, weights=E(mig)$weight)
+        mst <- igraph::mst(mig, weights=E(mig)$weight)
         
         mst.cluster.id <- grep("cluster", V(mst)$name)
         names(mst.cluster.id) <- V(mst)[mst.cluster.id]$name
@@ -183,17 +189,18 @@ oNetFind <- function(g, scores)
         }else{
             ## pathes between each pair of meta-nodes, containing all meta-nodes and their linkers
             for (j in 1:(length(mst.cluster.id)-1)) {
-                path <- get.all.shortest.paths(mst, from=mst.cluster.id[j], to=mst.cluster.id[(j+1):length(mst.cluster.id)])
+                #path <- get.all.shortest.paths(mst, from=mst.cluster.id[j], to=mst.cluster.id[(j+1):length(mst.cluster.id)])
+                path <- igraph::all_shortest_paths(mst, from=mst.cluster.id[j], to=mst.cluster.id[(j+1):length(mst.cluster.id)])
                 all.ids <- c(all.ids, unlist(path$res))
             }
             all.ids <- unique(all.ids)
             
-            sub.mig <- oNetInduce(mig, V(mst)[all.ids]$name, knn=0, remove.loops=T, largest.comp=F)
+            sub.mig <- oNetInduce(mig, V(mst)[all.ids]$name, knn=0, remove.loops=T, largest.comp=F, verbose=F)
             
             ## append the clusters attributes to the nodes (only those with negative scores)
             neg.node.ids <- which(V(sub.mig)$score<0)
             for (i in neg.node.ids) {
-                tmp_nei <- neighbors(sub.mig, v=i)
+                tmp_nei <- igraph::neighbors(sub.mig, v=i)
                 tmp_nei_meta <- grep("cluster",V(sub.mig)[tmp_nei]$name)
                 V(sub.mig)[i]$clusters <- list(tmp_nei[tmp_nei_meta])
             }
@@ -219,8 +226,9 @@ oNetFind <- function(g, scores)
             ## remain the meta-node with the highest score
             tmp <- unlist(strsplit(names(node.score.cluster)[which.max(node.score.cluster)], "cluster"))
             ttmp <- as.numeric(matrix(tmp, nrow=2)[2,])
-            tmp_nodes <- unlist(lapply(conn.comp.graph,get.vertex.attribute,"name")[ttmp])
-            subgraph <- oNetInduce(ig, tmp_nodes, knn=0, remove.loops=F, largest.comp=T)
+            #tmp_nodes <- unlist(lapply(conn.comp.graph, get.vertex.attribute,"name")[ttmp])
+            tmp_nodes <- unlist(lapply(conn.comp.graph, igraph::vertex_attr,"name")[ttmp])
+            subgraph <- oNetInduce(ig, tmp_nodes, knn=0, remove.loops=F, largest.comp=T, verbose=F)
             
             ##########################
             V(subgraph)$type <- 'desired'
@@ -228,68 +236,85 @@ oNetFind <- function(g, scores)
                         
         }else{
             ## connected graph between borders (neg.node.ids.2)
-            subg <- oNetInduce(sub.mig, V(sub.mig)[neg.node.ids.2]$name, knn=0, remove.loops=T, largest.comp=T)
-            mst.subg <- minimum.spanning.tree(subg, E(subg)$weight)
-        
-            ## A function for getting path score
-            getPathScore <- function(path, graph1, graph2){    
-                ## score in graph1
-                s1 <- V(graph1)[path]$score
-                ## score in graph2
-                tmp <- unique(unlist(V(graph1)[path]$clusters))
-                s2 <- V(graph2)[tmp]$score
-                ## return    
-                sum(c(s1,s2))
-            }
+            subg <- oNetInduce(sub.mig, V(sub.mig)[neg.node.ids.2]$name, knn=0, remove.loops=T, largest.comp=T, verbose=F)
             
-            ## find a best path in border graph (mst.subg) with the highest score
-            max.score <- 0
-            best.path <- c()
-            for (i in 1:vcount(mst.subg)) {
-                path <- get.all.shortest.paths(mst.subg, from=V(mst.subg)[i])
-                path.score <- unlist(lapply(path$res, getPathScore, graph1=mst.subg, graph2=sub.mig))
-                best.pos <- which.max(path.score)
-                if (path.score[[best.pos]] > max.score) {
-                    best.path <- path$res[[best.pos]]
-                    max.score <- path.score[[best.pos]]
-                }
-            }
+            # debug 2026-06-21
+            if(ecount(subg)==0){
+				warning("No edges left")
+				subgraph <- oNetInduce(ig, pos.nodes, knn=0, remove.loops=T, largest.comp=T, verbose=F)
+				V(subgraph)$type <- 'desired'
             
-            if(length(best.path)!=1){
-                cluster.list <- V(mst.subg)[best.path]$clusters
-                names.list <- as.character(1:length(cluster.list))
-                names(cluster.list) <- names.list
-                names(best.path) <- names.list
+            }else{
+			
+				#mst.subg <- minimum.spanning.tree(subg, E(subg)$weight)
+				mst.subg <- igraph::mst(subg, E(subg)$weight)
+		
+				## A function for getting path score
+				getPathScore <- function(path, graph1, graph2){    
+					## score in graph1
+					s1 <- V(graph1)[path]$score
+					## score in graph2
+					tmp <- unique(unlist(V(graph1)[path]$clusters))
+					s2 <- V(graph2)[tmp]$score
+					## return    
+					sum(c(s1,s2))
+				}
+			
+				## find a best path in border graph (mst.subg) with the highest score
+				max.score <- 0
+				best.path <- c()
+				for (i in 1:vcount(mst.subg)) {
+					#path <- get.all.shortest.paths(mst.subg, from=V(mst.subg)[i])
+					path <- igraph::all_shortest_paths(mst.subg, from=V(mst.subg)[i])
+					path.score <- unlist(lapply(path$res, getPathScore, graph1=mst.subg, graph2=sub.mig))
+					best.pos <- which.max(path.score)
+					if (path.score[[best.pos]] > max.score) {
+						best.path <- path$res[[best.pos]]
+						max.score <- path.score[[best.pos]]
+					}
+				}
+			
+				if(length(best.path)!=1){
+					cluster.list <- V(mst.subg)[best.path]$clusters
+					names.list <- as.character(1:length(cluster.list))
+					names(cluster.list) <- names.list
+					names(best.path) <- names.list
 
-                for (i in names.list) {
-                    res <- lapply(cluster.list, intersect, cluster.list[[i]])
-                    if(length(intersect(unlist(cluster.list[as.character(which(as.numeric(names.list)<as.numeric(i)))]), unlist(cluster.list[as.character(which(as.numeric(names.list)>as.numeric(i)))])))>0){
-                        if (length(setdiff(res[[i]], unique(unlist(res[names(res)!=i]))))==0){
-                            cluster.list <- cluster.list[names(cluster.list)!=i]
-                            names.list <- names.list[names.list!=i]
-                        }
-                    }
-                }
-                best.path <- best.path[names.list]
+					for (i in names.list) {
+						res <- lapply(cluster.list, intersect, cluster.list[[i]])
+						if(length(intersect(unlist(cluster.list[as.character(which(as.numeric(names.list)<as.numeric(i)))]), unlist(cluster.list[as.character(which(as.numeric(names.list)>as.numeric(i)))])))>0){
+							if (length(setdiff(res[[i]], unique(unlist(res[names(res)!=i]))))==0){
+								cluster.list <- cluster.list[names(cluster.list)!=i]
+								names.list <- names.list[names.list!=i]
+							}
+						}
+					}
+					best.path <- best.path[names.list]
+				}
+			
+				## extract those meta-nodes attached to best.path
+				pos.cluster <- V(sub.mig)[unique(unlist(V(mst.subg)[best.path]$clusters))]$name
+				tmp <- unlist(strsplit(pos.cluster, "cluster"))
+				ttmp <- as.numeric(matrix(tmp, nrow=2)[2,])
+				tmp_meta_nodes <- unlist(lapply(conn.comp.graph, get.vertex.attribute, "name")[ttmp])
+				## extract those border nodes along best.path
+				tmp_border_nodes <- V(mst.subg)[best.path]$name
+			
+				tmp_nodes <- c(tmp_border_nodes, tmp_meta_nodes)
+				subgraph <- oNetInduce(ig, tmp_nodes, knn=0, remove.loops=F, largest.comp=T, verbose=F)
+			
+				##########################
+				type <- rep('desired', vcount(subgraph))
+				names(type) <- V(subgraph)$name
+				if(1){
+					# fix the bugs (20240412)
+					ind <- match(names(type), tmp_border_nodes)
+					type[!is.na(ind)] <- 'linker'
+				}
+				V(subgraph)$type <- type
+				##########################
+
             }
-            
-            ## extract those meta-nodes attached to best.path
-            pos.cluster <- V(sub.mig)[unique(unlist(V(mst.subg)[best.path]$clusters))]$name
-            tmp <- unlist(strsplit(pos.cluster, "cluster"))
-            ttmp <- as.numeric(matrix(tmp, nrow=2)[2,])
-            tmp_meta_nodes <- unlist(lapply(conn.comp.graph, get.vertex.attribute, "name")[ttmp])
-            ## extract those border nodes along best.path
-            tmp_border_nodes <- V(mst.subg)[best.path]$name
-            
-            tmp_nodes <- c(tmp_border_nodes, tmp_meta_nodes)
-            subgraph <- oNetInduce(ig, tmp_nodes, knn=0, remove.loops=F, largest.comp=T)
-            
-            ##########################
-            type <- rep('desired', vcount(subgraph))
-            names(type) <- V(subgraph)$name
-            type[tmp_border_nodes] <- 'linker'
-            V(subgraph)$type <- type
-            ##########################
         }
     }
     

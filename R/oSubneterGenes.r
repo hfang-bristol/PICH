@@ -90,12 +90,10 @@ oSubneterGenes <- function(data, network=NA, STRING.only=NA, network.customised=
 		g <- network.customised
 		
 	}else{
-	
 		if(verbose){
 			now <- Sys.time()
 			message(sprintf("Load the network %s (%s) ...", network, as.character(now)), appendLF=TRUE)
 		}
-        
         g <- oDefineNet(network=network, STRING.only=STRING.only, weighted=FALSE, verbose=FALSE, placeholder=placeholder, guid=guid)
 
 	}
@@ -109,16 +107,20 @@ oSubneterGenes <- function(data, network=NA, STRING.only=NA, network.customised=
 		ind <- match(V(g)$name, names(pval))
 		## for extracted graph
 		nodes_mapped <- V(g)$name[!is.na(ind)]
-		g <- oNetInduce(ig=g, nodes_query=nodes_mapped, knn=0, remove.loops=FALSE, largest.comp=TRUE)
+		g <- oNetInduce(ig=g, nodes_query=nodes_mapped, knn=0, remove.loops=FALSE, largest.comp=TRUE, verbose=FALSE)
+		
+		## update 'pval' based on 'g'
+		ind <- match(names(pval), V(g)$name)
+		pval <- pval[!is.na(ind)]
+		
 	}else{
 		ind <- match(V(g)$name, names(pval))
 		nodes_not_mapped <- V(g)$name[is.na(ind)]
 		pval_not_mapped <- rep(1, length(nodes_not_mapped))
 		names(pval_not_mapped) <- nodes_not_mapped
-		pval <- c(pval, pval_not_mapped)
+		pval <- c(pval, pval_not_mapped)	
 	}
-	
-	    
+
     if(verbose){
         message(sprintf("Restricted to data/nodes of interest, the network (with the largest interconnected component) has %d nodes and %d edges", vcount(g),ecount(g)), appendLF=TRUE)
     }
@@ -235,17 +237,17 @@ oSubneterGenes <- function(data, network=NA, STRING.only=NA, network.customised=
 	# extract relevant info
 	#if(igraph::ecount(subnet)>0 && is(subnet,"igraph")){
 	if(is(subnet,"igraph")){
-		relations <- igraph::get.data.frame(subnet, what="edges")[,c(1,2)]
+		relations <- igraph::as_data_frame(subnet, what="edges")[,c(1,2)]
 		if(!is.null(subnet$combinedP)){
-			relations$edgeConfidence <- igraph::get.data.frame(subnet, what="edges")[,"edgeConfidence"]
+			relations$edgeConfidence <- igraph::as_data_frame(subnet, what="edges")[,"edgeConfidence"]
 		}
-		nodes <- igraph::get.data.frame(subnet, what="vertices")
+		nodes <- igraph::as_data_frame(subnet, what="vertices")
 		nodes <- cbind(name=nodes$name, description=nodes$description, significance=pval[rownames(nodes)], score=nodes$score, type=nodes$type)
 		#nodes <- cbind(name=nodes$name, significance=pval[rownames(nodes)], score=nodes$score)
-		if(igraph::is.directed(subnet)){
-			subg <- igraph::graph.data.frame(d=relations, directed=TRUE, vertices=nodes)
+		if(igraph::is_directed(subnet)){
+			subg <- igraph::graph_from_data_frame(d=relations, directed=TRUE, vertices=nodes)
 		}else{
-			subg <- igraph::graph.data.frame(d=relations, directed=FALSE, vertices=nodes)
+			subg <- igraph::graph_from_data_frame(d=relations, directed=FALSE, vertices=nodes)
 		}
 		if(!is.null(subnet$combinedP)){
 			subg$combinedP <- subnet$combinedP
@@ -264,10 +266,10 @@ oSubneterGenes <- function(data, network=NA, STRING.only=NA, network.customised=
     
     ####################################################################################
     endT <- Sys.time()
-    runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
-    
     if(!silent){
     	message(paste(c("\nEnd at ",as.character(endT)), collapse=""), appendLF=TRUE)
+    	
+    	runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
     	message(paste(c("Runtime in total (oSubneterGenes): ",runTime," secs\n"), collapse=""), appendLF=TRUE)
     }
     

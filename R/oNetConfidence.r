@@ -31,7 +31,7 @@ oNetConfidence <- function(target, sources, plot=F)
     
     ## check target
     if(class(target)=="graphNEL"){
-        ig <- igraph.from.graphNEL(target)
+        ig <- igraph::graph_from_graphnel(target)
     }else{
         ig <- target
     }
@@ -46,7 +46,7 @@ oNetConfidence <- function(target, sources, plot=F)
     if(class(sources[[1]])=="graphNEL"){
         
         isources <- lapply(sources, function(x){
-            igraph.from.graphNEL(x)
+            igraph::graph_from_graphnel(x)
         })
         
     }else{

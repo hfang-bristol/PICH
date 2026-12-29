@@ -37,7 +37,7 @@ oSEAupset <- function(obj, top=10, adjp.cutoff=0.05, color="steelblue4", shape=1
     member.levels <- match.arg(member.levels)
     sortBy <- match.arg(sortBy)
     
-	name <- nO <- adjp <- overlap <- n <- NULL
+	name <- nO <- adjp <- overlap <- n <- pvalue <- NULL
     name_overlap <- NULL
     
     adjp.cutoff <- as.numeric(adjp.cutoff)
@@ -55,9 +55,15 @@ oSEAupset <- function(obj, top=10, adjp.cutoff=0.05, color="steelblue4", shape=1
 	if(is(df,'data.frame')){
 		
 		if(all(c('name','adjp','overlap') %in% colnames(df))){
-		
+
+			# nO = 1 if not provided		
 			if(!('nO' %in% colnames(df))){
 				df %>% dplyr::mutate(nO=1) -> df
+			}
+			
+			# pvalue= adjp if not provided
+			if(!('pvalue' %in% colnames(df))){
+				df %>% dplyr::mutate(pvalue=adjp) -> df
 			}
 			
 			df <- df %>% mutate(name_overlap=str_c(name,',',overlap))

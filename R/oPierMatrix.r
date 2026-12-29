@@ -8,7 +8,7 @@
 #' @param aggregateBy the aggregate method used. It can be either "none" for no aggregation, or "orderStatistic" for the method based on the order statistics of p-values, "fishers" for Fisher's method, "Ztransform" for Z-transform method, "logistic" for the logistic method. Without loss of generality, the Z-transform method does well in problems where evidence against the combined null is spread widely (equal footings) or when the total evidence is weak; Fisher's method does best in problems where the evidence is concentrated in a relatively small fraction of the individual tests or when the evidence is at least moderately strong; the logistic method provides a compromise between these two. Notably, the aggregate methods 'fishers' and 'logistic' are preferred here. Also supported are methods summing up evidence 'sum', taking the maximum of evidence ('max') or sequentially weighting evidence 'harmonic'
 #' @param rangeMax the maximum range of the top prioritisation. By default, it sets to 5
 #' @param keep logical to indicate whether the input list_pNode is kept. By default, it sets to true to keep
-#' @param GR.Gene the genomic regions of genes. By default, it is 'UCSC_knownGene', that is, UCSC known genes (together with genomic locations) based on human genome assembly hg19. It can be 'UCSC_knownCanonical', that is, UCSC known canonical genes (together with genomic locations) based on human genome assembly hg19. Alternatively, the user can specify the customised input. To do so, first save your RData file (containing an GR object) into your local computer, and make sure the GR object content names refer to Gene Symbols. Then, tell "GR.Gene" with your RData file name (with or without extension), plus specify your file RData path in "RData.location". Note: you can also load your customised GR object directly
+#' @param GR.Gene the genomic regions of genes. By default, it is 'UCSC_knownGene', that is, UCSC known genes (together with genomic locations) based on human genome assembly hg19. Alternatively, the user can specify the customised input. To do so, first save your RData file (containing an GR object) into your local computer, and make sure the GR object content names refer to Gene Symbols. Then, tell "GR.Gene" with your RData file name (with or without extension), plus specify your file RData path in "RData.location". Note: you can also load your customised GR object directly
 #' @param verbose logical to indicate whether the messages will be displayed in the screen. By default, it sets to true for display
 #' @param placeholder the characters to tell the location of built-in RData files. See \code{\link{oRDS}} for details
 #' @param guid a valid (5-character) Global Unique IDentifier for an OSF project. See \code{\link{oRDS}} for details
@@ -39,7 +39,7 @@
 #' dTarget <- oPierMatrix(ls_pNode, displayBy="pvalue", aggregateBy="fishers")
 #' }
 
-oPierMatrix <- function(list_pNode, displayBy=c("score","rank","weight","pvalue","evidence"), combineBy=c('union','intersect'), aggregateBy=c("none","fishers","logistic","Ztransform","orderStatistic","harmonic","max","sum"), rangeMax=5, keep=FALSE, GR.Gene=c("UCSC_knownGene","UCSC_knownCanonical"), verbose=TRUE, placeholder=NULL, guid=NULL)
+oPierMatrix <- function(list_pNode, displayBy=c("score","rank","weight","pvalue","evidence"), combineBy=c('union','intersect'), aggregateBy=c("none","fishers","logistic","Ztransform","orderStatistic","harmonic","max","sum"), rangeMax=5, keep=FALSE, GR.Gene="UCSC_knownGene", verbose=TRUE, placeholder=NULL, guid=NULL)
 {
 
     startT <- Sys.time()
@@ -131,18 +131,18 @@ oPierMatrix <- function(list_pNode, displayBy=c("score","rank","weight","pvalue"
 		if(0){
 			## get edges involved
 			ls_edges <- pbapply::pblapply(list_pNode, function(x){
-				relations <- igraph::get.data.frame(x$g, what="edges")
+				relations <- igraph::as_data_frame(x$g, what="edges")
 			})
 			edges <- do.call(rbind, ls_edges) %>% unique()
 			## get metag
-			metag <- igraph::graph.data.frame(d=edges, directed=FALSE, vertices=nodes)
+			metag <- igraph::graph_from_data_frame(d=edges, directed=FALSE, vertices=nodes)
 		}else{
 			#############
 			### very fast
 			#############
-			edges <- igraph::get.data.frame(list_pNode[[1]]$g, what="edges")
+			edges <- igraph::as_data_frame(list_pNode[[1]]$g, what="edges")
 			## get metag
-			metag <- igraph::graph.data.frame(d=edges, directed=FALSE, vertices=nodes)
+			metag <- igraph::graph_from_data_frame(d=edges, directed=FALSE, vertices=nodes)
 		}
 		##############
 		
@@ -441,10 +441,10 @@ oPierMatrix <- function(list_pNode, displayBy=c("score","rank","weight","pvalue"
     endT <- Sys.time()
     if(verbose){
         message(paste(c("\nFinish at ",as.character(endT)), collapse=""), appendLF=TRUE)
-    }
-    
-    runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
-    message(paste(c("Runtime in total is: ",runTime," secs\n"), collapse=""), appendLF=TRUE)
 	
+		runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
+		message(paste(c("Runtime in total (oPierMatrix): ",runTime," secs\n"), collapse=""), appendLF=TRUE)
+	}
+		
     invisible(df_predictor)
 }

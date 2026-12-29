@@ -6,7 +6,7 @@
 \usage{
 oPierAnno(
 data,
-list_pNode,
+list_pNode = NULL,
 network = c("STRING_highest", "STRING_high", "STRING_medium",
 "STRING_low",
 "PCommonsUN_high", "PCommonsUN_medium", "PCommonsDN_high",
@@ -28,8 +28,9 @@ seeds.inclusive = TRUE,
 normalise = c("laplacian", "row", "column", "none"),
 restart = 0.7,
 normalise.affinity.matrix = c("none", "quantile"),
+GR.Gene = "UCSC_knownGene",
 verbose = TRUE,
-placeholder = "http://galahad.well.ox.ac.uk/bigdata",
+placeholder = NULL,
 guid = NULL
 )
 }
@@ -101,7 +102,7 @@ edge attribute, RWR will assume to walk on the weighted network}
 
 \item{seeds.inclusive}{logical to indicate whether non-network seed
 genes are included for prioritisation. If TRUE (by default), these
-genes will be added to the netowrk}
+genes will be added to the network}
 
 \item{normalise}{the way to normalise the adjacency matrix of the input
 graph. It can be 'laplacian' for laplacian normalisation, 'row' for
@@ -121,6 +122,16 @@ walk (RW)}
 affinity matrix. It can be 'none' for no normalisation, 'quantile' for
 quantile normalisation to ensure that columns (if multiple) of the
 output affinity matrix have the same quantiles}
+
+\item{GR.Gene}{the genomic regions of genes. By default, it is
+'UCSC_knownGene', that is, UCSC known genes (together with genomic
+locations) based on human genome assembly hg19. Alternatively, the user
+can specify the customised input. To do so, first save your RData file
+(containing an GR object) into your local computer, and make sure the
+GR object content names refer to Gene Symbols. Then, tell "GR.Gene"
+with your RData file name (with or without extension), plus specify
+your file RData path in "RData.location". Note: you can also load your
+customised GR object directly}
 
 \item{verbose}{logical to indicate whether the messages will be
 displayed in the screen. By default, it sets to true for display}

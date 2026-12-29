@@ -79,20 +79,20 @@ oNetInduce <- function(ig, nodes_query, knn=0, remove.loops=FALSE, largest.comp=
     }
     
     if(largest.comp==TRUE){
-        clust <- igraph::clusters(subg)
+        clust <- igraph::components(subg)
         cid <- which.max(clust$csize)
-        subg <- igraph::induced.subgraph(subg, V(subg)[clust$membership==cid])
+        subg <- igraph::induced_subgraph(subg, V(subg)[clust$membership==cid])
     }else{
     	min.comp.size <- as.integer(min.comp.size)
     	if(min.comp.size<1 & min.comp.size>igraph::vcount(subg)){
     		min.comp.size <- 1
     	}
-    	clust <- igraph::clusters(subg)
+    	clust <- igraph::components(subg)
 		cid <- which(clust$csize >= min.comp.size)
 		subg <- igraph::induced_subgraph(subg, V(subg)[clust$membership %in% cid])
 		
 		## append a node attribute 'comp'
-		clust <- igraph::clusters(subg)
+		clust <- igraph::components(subg)
 		if(0){
 			V(subg)$comp <- clust$membership
 		}else{
@@ -109,10 +109,10 @@ oNetInduce <- function(ig, nodes_query, knn=0, remove.loops=FALSE, largest.comp=
     endT <- Sys.time()
     if(verbose){
         message(paste(c("\nFinish at ",as.character(endT)), collapse=""), appendLF=TRUE)
-    }
     
-    runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
-    message(paste(c("Runtime in total is: ",runTime," secs\n"), collapse=""), appendLF=TRUE)
+    	runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
+    	message(paste(c("Runtime in total (oNetInduce): ",runTime," secs\n"), collapse=""), appendLF=TRUE)
+    }
 
     return(subg)
 }

@@ -44,7 +44,7 @@ oDAGroot <- function (g)
         root <- V(ig)[num.neighs.in==1]$name
     }else{
         ## get edge data frame with the first two columns ("from" and "to") and edge attributes (if any)
-        e <- get.data.frame(ig, what="edges")
+        e <- as_data_frame(ig, what="edges")
         ## calculate how many times being a child for each node
         allnodes <- V(ig)$name
         times.child <- sapply(allnodes, function(child) sum(e[,2]==child))

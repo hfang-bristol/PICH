@@ -70,7 +70,7 @@ oDAGinduce <- function(ig, nodes_query=NULL, path.mode=c("all_paths","shortest_p
         ## find all ancestors for any node
         neighs.in <- igraph::neighborhood(ig, order=igraph::vcount(ig), nodes=nodes_query$name, mode="in")
         nodeInduced <- neighs.in %>% unlist %>% unique()
-        subg <- igraph::induced.subgraph(ig, vids=nodeInduced)
+        subg <- igraph::induced_subgraph(ig, vids=nodeInduced)
         
     }else if(path.mode=="all_shortest_paths"){
     	# calculates _all_ shortest paths between pairs of vertices
@@ -78,7 +78,7 @@ oDAGinduce <- function(ig, nodes_query=NULL, path.mode=c("all_paths","shortest_p
         root <- which(igraph::degree(ig,mode='in')==0)
         res <- igraph::all_shortest_paths(ig, from=root, to=nodes_query, mode='out')
         nodeInduced <- res$res %>% unlist %>% unique()
-        subg <- igraph::induced.subgraph(ig, vids=nodeInduced)
+        subg <- igraph::induced_subgraph(ig, vids=nodeInduced)
         
     }else if(path.mode=="shortest_paths"){
     	# calculates a single shortest path
@@ -86,7 +86,7 @@ oDAGinduce <- function(ig, nodes_query=NULL, path.mode=c("all_paths","shortest_p
 		root <- which(igraph::degree(ig,mode='in')==0)
 		res <- igraph::shortest_paths(ig, from=root, to=nodes_query, mode='out', output="vpath")
 		nodeInduced <- res$vpath %>% unlist %>% unique()
-		subg <- igraph::induced.subgraph(ig, vids=nodeInduced)
+		subg <- igraph::induced_subgraph(ig, vids=nodeInduced)
     }else if(path.mode=="shortest_paths_epath"){
     	# calculates a single shortest path
     	# keeps edges in shorted pathes
@@ -97,11 +97,11 @@ oDAGinduce <- function(ig, nodes_query=NULL, path.mode=c("all_paths","shortest_p
 
 ####################################################################################
     endT <- Sys.time()
-    runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
-    
     if(verbose){
     	message(sprintf("\nEnded (at %s)", as.character(endT)), appendLF=TRUE)
-    	message(sprintf("Runtime in total: %d secs\n", runTime), appendLF=TRUE)
+    	
+    	runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
+    	message(sprintf("Runtime in total (oDAGinduce): %d secs\n", runTime), appendLF=TRUE)
     }
     
     return(subg)

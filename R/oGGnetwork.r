@@ -50,7 +50,7 @@
 #' g <- oRDS('ig.REACTOME')
 #' neighs.out <- igraph::neighborhood(g, order=vcount(g), nodes="R-HSA-168256", mode="out")
 #' nodeInduced <- V(g)[unique(unlist(neighs.out))]$name
-#' ig <- igraph::induced.subgraph(g, vids=nodeInduced)
+#' ig <- igraph::induced_subgraph(g, vids=nodeInduced)
 #'
 #' # visualise the graph with vertices being color-coded
 #' V(ig)$degree <- igraph::degree(ig)
@@ -65,19 +65,19 @@
 #' g <- oRDS(RData.customised='ig.PhasedTargets', placeholder=placeholder)
 #' neighs.out <- igraph::neighborhood(g, order=vcount(g), nodes="EFO:0000408", mode="out")
 #' nodeInduced <- V(g)[unique(unlist(neighs.out))]$name
-#' ig <- igraph::induced.subgraph(g, vids=nodeInduced)
+#' ig <- igraph::induced_subgraph(g, vids=nodeInduced)
 #'
 #' # append with the number of approved and phased targets
 #' dag <- ig
 #' V(dag)$num_approved <- sapply(V(ig)$max_phase,function(x) sum(x$max_phase>=4))
 #' V(dag)$num_phased <- sapply(V(ig)$max_phase,function(x) sum(x$max_phase>=0))
 #' # keep nodes with num_approved >=20
-#' dag_ig <- igraph::induced.subgraph(dag, vids=which(V(dag)$num_approved>=20))
+#' dag_ig <- igraph::induced_subgraph(dag, vids=which(V(dag)$num_approved>=20))
 #' # (optional) further restricted to the direct children of the root
 #' root <- oDAGroot(dag_ig)
 #' neighs.out <- igraph::neighborhood(dag_ig, order=1, nodes=root, mode="out")
 #' nodeInduced <- V(dag_ig)[unique(unlist(neighs.out))]$name
-#' dag_ig <- igraph::induced.subgraph(dag_ig, vids=nodeInduced)
+#' dag_ig <- igraph::induced_subgraph(dag_ig, vids=nodeInduced)
 #' # nodes colored by num_approved
 #' V(dag_ig)$node_color <- log2(V(dag_ig)$num_approved)
 #' glayout <- igraph::layout_with_kk(dag_ig)
@@ -106,7 +106,7 @@
 #' gp + ggnetwork::geom_edges(size=e.size, show.legend=FALSE)
 #' }
 
-oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lineheight=0.8, node.label.size=NULL, node.label.fontface='plain', node.label.color='black', node.label.alpha=0.90, node.label.padding=1, node.label.arrow=0.01, node.label.force=1, node.shape=19, node.shape.title=NULL, node.xcoord=NULL, node.ycoord=NULL, node.color=NULL, node.color.title=NULL, colormap='grey-orange-darkred', ncolors=64, zlim=NULL, na.color='grey80', node.color.alpha=0.9, node.size=NULL, node.size.title=NULL, node.size.range=c(2,5), slim=NULL, title='', edge.size=0.5, edge.color="steelblue4", edge.color.alpha=0.5, edge.curve=0.1, edge.arrow=2, edge.arrow.gap=0.02, ncolumns=NULL)
+oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lineheight=0.8, node.label.size=NULL, node.label.fontface='plain', node.label.color='black', node.label.alpha=0.90, node.label.padding=1, node.label.arrow=0.01, node.label.force=1, node.shape=19, node.shape.title=NULL, node.xcoord=NULL, node.ycoord=NULL, node.color=NULL, node.color.title=NULL, colormap='grey-orange-darkred', ncolors=64, zlim=NULL, na.color='grey80', node.color.alpha=0.9, node.size=NULL, node.size.title=NULL, node.size.range=c(2,5), slim=NULL, title='', edge.size=0.3, edge.color="steelblue4", edge.color.alpha=0.5, edge.curve=0.1, edge.arrow=2, edge.arrow.gap=0.02, ncolumns=NULL)
 {
     
    	if(is(g,"igraph")){
@@ -214,11 +214,18 @@ oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lin
 	
 		## node.label.size (by default, 0)
 		if(length(node.label.size)!=nnode){
+			
+			# debug: 2026-06-21
+			tmp.node.label.size <- rep(0, nnode)
 			if(!is.null(node.label.size)){
-				tmp.node.label.size <- igraph::vertex_attr(ig, node.label.size)
-			}else{
-				tmp.node.label.size <- rep(0, nnode)
+				if(!is.numeric(node.label.size)){
+					tmp.node.label.size <- igraph::vertex_attr(ig, node.label.size)
+				}else{
+					tmp.node.label.size <- NULL
+				}
+				
 			}
+			
 			if(is.null(tmp.node.label.size)){
 				node.label.size <- rep(node.label.size, nnode)
 			}else{
@@ -229,11 +236,17 @@ oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lin
 	
 		## node.label.fontface (by default, 0)
 		if(length(node.label.fontface)!=nnode){
+		
+			# debug: 2026-06-21
+			tmp.node.label.fontface <- rep(0, nnode)
 			if(!is.null(node.label.fontface)){
-				tmp.node.label.fontface <- igraph::vertex_attr(ig, node.label.fontface)
-			}else{
-				tmp.node.label.fontface <- rep(0, nnode)
+				if(!is.numeric(node.label.fontface)){
+					tmp.node.label.fontface <- igraph::vertex_attr(ig, node.label.fontface)
+				}else{
+					tmp.node.label.fontface <- NULL
+				}
 			}
+			
 			if(is.null(tmp.node.label.fontface)){
 				node.label.fontface <- rep(node.label.fontface, nnode)
 			}else{
@@ -244,11 +257,17 @@ oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lin
 	
 		## node.label.color (by default, 0)
 		if(length(node.label.color)!=nnode){
+			
+			# debug: 2026-06-21
+			tmp.node.label.color <- rep(0, nnode)
 			if(!is.null(node.label.color)){
-				tmp.node.label.color <- igraph::vertex_attr(ig, node.label.color)
-			}else{
-				tmp.node.label.color <- rep(0, nnode)
+				if(!is.numeric(node.label.color)){
+					tmp.node.label.color <- igraph::vertex_attr(ig, node.label.color)
+				}else{
+					tmp.node.label.color <- NULL	
+				}
 			}
+			
 			if(is.null(tmp.node.label.color)){
 				node.label.color <- rep(node.label.color, nnode)
 			}else{
@@ -276,11 +295,17 @@ oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lin
 	
 		## node.size (by default, 0)
 		if(length(node.size)!=nnode){
+			
+			# debug: 2026-06-21
+			tmp.node.size <- rep(0, nnode)
 			if(!is.null(node.size)){
-				tmp.node.size <- igraph::vertex_attr(ig, node.size)
-			}else{
-				tmp.node.size <- rep(0, nnode)
+				if(!is.numeric(node.size)){
+					tmp.node.size <- igraph::vertex_attr(ig, node.size)
+				}else{
+					tmp.node.size <- NULL	
+				}
 			}
+			
 			if(is.null(tmp.node.size)){
 				node.size <- rep(node.size, nnode)
 			}else{
@@ -297,11 +322,17 @@ oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lin
 		
 		## node.shape (by default, 19)
 		if(length(node.shape)!=nnode){
+			
+			# debug: 2026-06-21
+			tmp.node.shape <- rep(19, nnode)
 			if(!is.null(node.shape)){
-				tmp.node.shape <- igraph::vertex_attr(ig, node.shape)
-			}else{
-				tmp.node.shape <- rep(19, nnode)
+				if(!is.numeric(node.shape)){
+					tmp.node.shape <- igraph::vertex_attr(ig, node.shape)
+				}else{
+					tmp.node.shape <- NULL	
+				}
 			}
+			
 			if(is.null(tmp.node.shape)){
 				node.shape <- rep(node.shape, nnode)
 			}else{
@@ -314,11 +345,17 @@ oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lin
 		nedge <- igraph::ecount(ig)
 		## edge.color (by default, 'black')
 		if(length(edge.color)!=nedge){
+			
+			# debug: 2026-06-21
+			tmp.edge.color <- rep('black', nedge)
 			if(!is.null(edge.color)){
-				tmp.edge.color <- igraph::edge_attr(ig, edge.color)
-			}else{
-				tmp.edge.color <- rep('black', nedge)
+				if(!is.numeric(edge.color)){
+					tmp.edge.color <- igraph::edge_attr(ig, edge.color)
+				}else{
+					tmp.edge.color <- NULL
+				}
 			}
+			
 			if(is.null(tmp.edge.color)){
 				edge.color <- rep(edge.color, nedge)
 			}else{
@@ -328,11 +365,17 @@ oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lin
 		E(ig)$e.color <- edge.color
 		## edge.color.alpha (by default, 0.5)
 		if(length(edge.color.alpha)!=nedge){
+			
+			# debug: 2026-06-21
+			tmp.edge.color.alpha <- rep(0.5, nedge)
 			if(!is.null(edge.color.alpha)){
-				tmp.edge.color.alpha <- igraph::edge_attr(ig, edge.color.alpha)
-			}else{
-				tmp.edge.color.alpha <- rep(0.5, nedge)
+				if(!is.numeric(edge.color.alpha)){
+					tmp.edge.color.alpha <- igraph::edge_attr(ig, edge.color.alpha)
+				}else{
+					tmp.edge.color.alpha <- NULL
+				}
 			}
+			
 			if(is.null(tmp.edge.color.alpha)){
 				edge.color.alpha <- rep(edge.color.alpha, nedge)
 			}else{
@@ -342,11 +385,17 @@ oGGnetwork <- function(g, node.label=NULL, label.wrap.width=NULL, label.wrap.lin
 		E(ig)$e.color.alpha <- edge.color.alpha
 		## edge.size (by default, 0.5)
 		if(length(edge.size)!=nedge){
+			
+			# debug: 2026-06-21
+			tmp.edge.size <- rep(0.5, nedge)
 			if(!is.null(edge.size)){
-				tmp.edge.size <- igraph::edge_attr(ig, edge.size)
-			}else{
-				tmp.edge.size <- rep(0.5, nedge)
+				if(!is.numeric(edge.size)){
+					tmp.edge.size <- igraph::edge_attr(ig, edge.size)
+				}else{
+					tmp.edge.size <- NULL
+				}
 			}
+			
 			if(is.null(tmp.edge.size)){
 				edge.size <- rep(edge.size, nedge)
 			}else{

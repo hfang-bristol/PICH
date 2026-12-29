@@ -32,7 +32,7 @@ node.size.title = NULL,
 node.size.range = c(2, 5),
 slim = NULL,
 title = "",
-edge.size = 0.5,
+edge.size = 0.3,
 edge.color = "steelblue4",
 edge.color.alpha = 0.5,
 edge.curve = 0.1,
@@ -175,7 +175,7 @@ g <- oRDS('ig.REACTOME')
 neighs.out <- igraph::neighborhood(g, order=vcount(g),
 nodes="R-HSA-168256", mode="out")
 nodeInduced <- V(g)[unique(unlist(neighs.out))]$name
-ig <- igraph::induced.subgraph(g, vids=nodeInduced)
+ig <- igraph::induced_subgraph(g, vids=nodeInduced)
 
 # visualise the graph with vertices being color-coded
 V(ig)$degree <- igraph::degree(ig)
@@ -207,7 +207,7 @@ g <- oRDS(RData.customised='ig.PhasedTargets', placeholder=placeholder)
 neighs.out <- igraph::neighborhood(g, order=vcount(g),
 nodes="EFO:0000408", mode="out")
 nodeInduced <- V(g)[unique(unlist(neighs.out))]$name
-ig <- igraph::induced.subgraph(g, vids=nodeInduced)
+ig <- igraph::induced_subgraph(g, vids=nodeInduced)
 
 # append with the number of approved and phased targets
 dag <- ig
@@ -216,14 +216,14 @@ sum(x$max_phase>=4))
 V(dag)$num_phased <- sapply(V(ig)$max_phase,function(x)
 sum(x$max_phase>=0))
 # keep nodes with num_approved >=20
-dag_ig <- igraph::induced.subgraph(dag,
+dag_ig <- igraph::induced_subgraph(dag,
 vids=which(V(dag)$num_approved>=20))
 # (optional) further restricted to the direct children of the root
 root <- oDAGroot(dag_ig)
 neighs.out <- igraph::neighborhood(dag_ig, order=1, nodes=root,
 mode="out")
 nodeInduced <- V(dag_ig)[unique(unlist(neighs.out))]$name
-dag_ig <- igraph::induced.subgraph(dag_ig, vids=nodeInduced)
+dag_ig <- igraph::induced_subgraph(dag_ig, vids=nodeInduced)
 # nodes colored by num_approved
 V(dag_ig)$node_color <- log2(V(dag_ig)$num_approved)
 glayout <- igraph::layout_with_kk(dag_ig)

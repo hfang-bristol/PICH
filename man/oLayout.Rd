@@ -61,7 +61,7 @@ g <- oRDS('ig.REACTOME', placeholder=placeholder)
 neighs.out <- igraph::neighborhood(g, order=vcount(g),
 nodes="R-HSA-168256", mode="out")
 nodeInduced <- V(g)[unique(unlist(neighs.out))]$name
-ig <- igraph::induced.subgraph(g, vids=nodeInduced)
+ig <- igraph::induced_subgraph(g, vids=nodeInduced)
 
 # compare Fruchterman and Reingold force-directed placement algorithm
 ## based on igraph layout

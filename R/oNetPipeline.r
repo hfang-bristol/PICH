@@ -43,13 +43,13 @@
 #' subgraph <- oNetPipeline(g=subg, pval=x, nsize=20)
 #' }
 
-oNetPipeline <- function(g, pval, method=c("pdf","cdf","customised"), significance.threshold=NULL, nsize=NULL, plot=F, verbose=T)
+oNetPipeline <- function(g, pval, method=c("pdf","cdf","customised"), significance.threshold=NULL, nsize=NULL, plot=F, verbose=TRUE)
 {
 
     startT <- Sys.time()
     if(verbose){
-        message(paste(c("Start at ",as.character(startT)), collapse=""), appendLF=T)
-        message("", appendLF=T)
+        #message(paste(c("Start at ",as.character(startT)), collapse=""), appendLF=T)
+        #message("", appendLF=T)
     }
     ####################################################################################
     
@@ -177,19 +177,26 @@ oNetPipeline <- function(g, pval, method=c("pdf","cdf","customised"), significan
                 }else if(method=="customised"){
                     scores_test <- oFDRscore(pval, fdr.threshold=fdr_test, scatter=F)
                 }
-            
-                module_test <- suppressWarnings(oNetFind(g, scores_test))
-                nsize_test <- vcount(module_test)
-            
-                if(verbose){
-                	now <- Sys.time()
-                    message(sprintf("\t\tsignificance threshold: %1.2e, corresponding to the network size (%d nodes) (%s)", fdr_test, nsize_test, as.character(now)), appendLF=T)
-                }
             	
-            	fdr_final <- fdr_test
-                if(nsize_test >= nsize){
-                    break
-                }
+            	#########################################################
+            	# Fix the error (temporarily 2024-04-12)
+            	#########################################################
+				if(is(suppressWarnings(try(module_test <- oNetFind(g, scores_test), TRUE)),"try-error")){
+					break
+				}else{
+					#module_test <- suppressWarnings(oNetFind(g, scores_test))
+					nsize_test <- vcount(module_test)
+					
+					if(verbose){
+						now <- Sys.time()
+						message(sprintf("\t\tsignificance threshold: %1.2e, corresponding to the network size (%d nodes) (%s)", fdr_test, nsize_test, as.character(now)), appendLF=T)
+					}
+				
+					fdr_final <- fdr_test
+					if(nsize_test >= nsize){
+						break
+					}
+				}
             }
         }
         
@@ -245,11 +252,11 @@ oNetPipeline <- function(g, pval, method=c("pdf","cdf","customised"), significan
     ####################################################################################
     endT <- Sys.time()
     if(verbose){
-        message(paste(c("\nFinish at ",as.character(endT)), collapse=""), appendLF=T)
-    }
+        #message(paste(c("\nFinish at ",as.character(endT)), collapse=""), appendLF=T)
     
-    runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
-    message(paste(c("Runtime in total is: ",runTime," secs\n"), collapse=""), appendLF=T)
+		runTime <- as.numeric(difftime(strptime(endT, "%Y-%m-%d %H:%M:%S"), strptime(startT, "%Y-%m-%d %H:%M:%S"), units="secs"))
+		#message(paste(c("Runtime in total (oNetPipeline): ",runTime," secs\n"), collapse=""), appendLF=T)
+    }
     
     return(subgraph)
 

@@ -61,7 +61,7 @@ oDAGlevel <- function (g, level.mode=c("longest_path","shortest_path"), return.m
     
     ## DAG being induced from nodes in query
     if(level.mode=="longest_path"){
-        edgelist <- get.data.frame(ig, what="edges")
+        edgelist <- as_data_frame(ig, what="edges")
         
         ## create a new (empty) environment
         nodeLookDown <- new.env(hash=T, parent=emptyenv())

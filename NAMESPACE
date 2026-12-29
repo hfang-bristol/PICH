@@ -56,126 +56,158 @@ export(visNet)
 import(ggplot2)
 import(igraph)
 import(supraHex)
-importFrom(BiocGenerics,end)
-importFrom(BiocGenerics,start)
-importFrom(BiocGenerics,unlist)
-importFrom(GenomicRanges,GRanges)
-importFrom(GenomicRanges,GRangesList)
-importFrom(GenomicRanges,as.data.frame)
-importFrom(GenomicRanges,distance)
-importFrom(GenomicRanges,end)
-importFrom(GenomicRanges,findOverlaps)
-importFrom(GenomicRanges,mcols)
-importFrom(GenomicRanges,seqnames)
-importFrom(GenomicRanges,split)
-importFrom(GenomicRanges,start)
-importFrom(IRanges,IRanges)
-importFrom(IRanges,pintersect)
-importFrom(IRanges,reduce)
-importFrom(IRanges,width)
-importFrom(Matrix,Diagonal)
-importFrom(Matrix,Matrix)
-importFrom(Matrix,colSums)
-importFrom(Matrix,rowSums)
-importFrom(Matrix,summary)
-importFrom(Matrix,t)
-importFrom(Rgraphviz,agopen)
-importFrom(Rgraphviz,getDefaultAttrs)
-importFrom(Rgraphviz,plot)
-importFrom(XML,htmlTreeParse)
-importFrom(XML,xmlGetAttr)
+importFrom(BiocGenerics,
+  end,
+  start,
+  unlist
+)
+importFrom(GenomicRanges,
+  GRanges,
+  GRangesList,
+  as.data.frame,
+  distance,
+  end,
+  findOverlaps,
+  mcols,
+  seqnames,
+  split,
+  start
+)
+importFrom(IRanges,
+  IRanges,
+  pintersect,
+  reduce,
+  width
+)
+importFrom(Matrix,
+  Diagonal,
+  Matrix,
+  colSums,
+  rowSums,
+  summary,
+  t
+)
+importFrom(Rgraphviz,
+  agopen,
+  getDefaultAttrs,
+  plot
+)
+importFrom(XML,
+  htmlTreeParse,
+  xmlGetAttr
+)
 importFrom(curl,curl_download)
-importFrom(dplyr,all_of)
-importFrom(dplyr,any_vars)
-importFrom(dplyr,arrange)
-importFrom(dplyr,arrange_all)
-importFrom(dplyr,as_tibble)
-importFrom(dplyr,bind_cols)
-importFrom(dplyr,bind_rows)
-importFrom(dplyr,count)
-importFrom(dplyr,desc)
-importFrom(dplyr,distinct)
-importFrom(dplyr,filter)
-importFrom(dplyr,filter_at)
-importFrom(dplyr,group_by)
-importFrom(dplyr,mutate)
-importFrom(dplyr,n)
-importFrom(dplyr,n_distinct)
-importFrom(dplyr,progress_estimated)
-importFrom(dplyr,pull)
-importFrom(dplyr,reframe)
-importFrom(dplyr,select)
-importFrom(dplyr,select_at)
-importFrom(dplyr,semi_join)
-importFrom(dplyr,slice)
-importFrom(dplyr,summarise)
-importFrom(dplyr,transmute)
-importFrom(dplyr,ungroup)
-importFrom(dplyr,vars)
+importFrom(dplyr,
+  all_of,
+  any_vars,
+  arrange,
+  arrange_all,
+  as_tibble,
+  bind_cols,
+  bind_rows,
+  count,
+  desc,
+  distinct,
+  filter,
+  filter_at,
+  group_by,
+  mutate,
+  n,
+  n_distinct,
+  progress_estimated,
+  pull,
+  reframe,
+  select,
+  select_at,
+  semi_join,
+  slice,
+  summarise,
+  transmute,
+  ungroup,
+  vars
+)
 importFrom(forcats,fct_inorder)
-importFrom(ggnetwork,geom_edges)
-importFrom(ggnetwork,geom_nodes)
-importFrom(ggnetwork,ggnetwork)
-importFrom(ggraph,geom_conn_bundle)
-importFrom(ggraph,geom_edge_arc)
-importFrom(ggraph,geom_edge_diagonal)
-importFrom(ggraph,geom_edge_elbow)
-importFrom(ggraph,geom_edge_fan)
-importFrom(ggraph,geom_edge_link)
-importFrom(ggraph,geom_node_point)
-importFrom(ggraph,geom_node_text)
-importFrom(ggraph,get_con)
-importFrom(ggraph,ggraph)
-importFrom(ggraph,scale_edge_colour_distiller)
-importFrom(ggraph,theme_graph)
-importFrom(ggrepel,GeomTextRepel)
-importFrom(ggrepel,geom_label_repel)
-importFrom(ggrepel,geom_text_repel)
+importFrom(ggnetwork,
+  geom_edges,
+  geom_nodes,
+  ggnetwork
+)
+importFrom(ggraph,
+  geom_conn_bundle,
+  geom_edge_arc,
+  geom_edge_diagonal,
+  geom_edge_elbow,
+  geom_edge_fan,
+  geom_edge_link,
+  geom_node_point,
+  geom_node_text,
+  get_con,
+  ggraph,
+  scale_edge_colour_distiller,
+  theme_graph
+)
+importFrom(ggrepel,
+  GeomTextRepel,
+  geom_label_repel,
+  geom_text_repel
+)
 importFrom(graph,edgeData)
 importFrom(magrittr,set_colnames)
 importFrom(methods,is)
-importFrom(osfr,osf_download)
-importFrom(osfr,osf_ls_files)
-importFrom(osfr,osf_retrieve_node)
+importFrom(osfr,
+  osf_download,
+  osf_ls_files,
+  osf_retrieve_node
+)
 importFrom(pbapply,pblapply)
-importFrom(purrr,map)
-importFrom(purrr,map2)
-importFrom(purrr,map_dbl)
-importFrom(purrr,map_int)
-importFrom(purrr,map_lgl)
+importFrom(purrr,
+  map,
+  map2,
+  map_dbl,
+  map_int,
+  map_lgl
+)
 importFrom(readr,read_delim)
-importFrom(stats,approx)
-importFrom(stats,as.dendrogram)
-importFrom(stats,as.dist)
-importFrom(stats,coef)
-importFrom(stats,cor)
-importFrom(stats,dist)
-importFrom(stats,ecdf)
-importFrom(stats,hclust)
-importFrom(stats,integrate)
-importFrom(stats,lm)
-importFrom(stats,mad)
-importFrom(stats,median)
-importFrom(stats,na.omit)
-importFrom(stats,order.dendrogram)
-importFrom(stats,p.adjust)
-importFrom(stats,pexp)
-importFrom(stats,prcomp)
-importFrom(stats,predict)
-importFrom(stats,quantile)
-importFrom(stats,sd)
-importFrom(stats,splinefun)
-importFrom(stats,t.test)
-importFrom(stats,wilcox.test)
-importFrom(stringr,str_c)
-importFrom(stringr,str_count)
-importFrom(stringr,str_detect)
-importFrom(stringr,str_replace)
-importFrom(stringr,str_replace_all)
-importFrom(stringr,str_split)
-importFrom(stringr,str_to_title)
-importFrom(tibble,as_tibble)
-importFrom(tibble,deframe)
-importFrom(tibble,enframe)
-importFrom(tidyr,gather)
-importFrom(tidyr,spread)
+importFrom(stats,
+  approx,
+  as.dendrogram,
+  as.dist,
+  coef,
+  cor,
+  dist,
+  ecdf,
+  hclust,
+  integrate,
+  lm,
+  mad,
+  median,
+  na.omit,
+  order.dendrogram,
+  p.adjust,
+  pexp,
+  prcomp,
+  predict,
+  quantile,
+  sd,
+  splinefun,
+  t.test,
+  wilcox.test
+)
+importFrom(stringr,
+  str_c,
+  str_count,
+  str_detect,
+  str_replace,
+  str_replace_all,
+  str_split,
+  str_to_title
+)
+importFrom(tibble,
+  as_tibble,
+  deframe,
+  enframe
+)
+importFrom(tidyr,
+  gather,
+  spread
+)

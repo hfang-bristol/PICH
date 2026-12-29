@@ -60,7 +60,7 @@ oCombineNet <- function(list_ig, combineBy=c('union','intersect'), attrBy=c("int
 	## df_node
 	ls_node <- lapply(1:length(ls_ig), function(i){
 		ig <- ls_ig[[i]]
-		nodes <- igraph::get.data.frame(ig, what="vertices")[,node_attr]
+		nodes <- igraph::as_data_frame(ig, what="vertices")[,node_attr]
 	})
 	df_node <- unique(do.call(rbind, ls_node))
 	
@@ -81,7 +81,7 @@ oCombineNet <- function(list_ig, combineBy=c('union','intersect'), attrBy=c("int
 	## df_edge
 	ls_edge <- lapply(1:length(ls_ig), function(i){
 		ig <- ls_ig[[i]]
-		relations <- igraph::get.data.frame(ig, what="edges")[,c(1,2)]
+		relations <- igraph::as_data_frame(ig, what="edges")[,c(1,2)]
 		if(flag_direct=='undirect'){
 			ind <- which(relations[,1] > relations[,2])
 			relations[ind, c(1:2)] <- relations[ind, c(2,1)]
@@ -106,9 +106,9 @@ oCombineNet <- function(list_ig, combineBy=c('union','intersect'), attrBy=c("int
 	######################	
 	## combined_ig
 	if(flag_direct=='direct'){
-		combined_ig <- igraph::graph.data.frame(d=df_edge, directed=TRUE, vertices=df_node)
+		combined_ig <- igraph::graph_from_data_frame(d=df_edge, directed=TRUE, vertices=df_node)
 	}else{
-		combined_ig <- igraph::graph.data.frame(d=df_edge, directed=FALSE, vertices=df_node)
+		combined_ig <- igraph::graph_from_data_frame(d=df_edge, directed=FALSE, vertices=df_node)
 	}
 	
 	if(verbose){

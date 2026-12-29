@@ -33,17 +33,17 @@ oDAGreverse <- function (g)
     }
     
     ## get edge data frame with the first two columns ("from" and "to") and edge attributes (if any)
-    e <- get.data.frame(ig, what="edges")
+    e <- igraph::as_data_frame(ig, what="edges")
     ## swap "from" & "to"
     neworder <- 1:ncol(e)
     neworder[1:2] <- c(2,1)
     er <- e[neworder]
     colnames(er) <- colnames(e)
     ## create an igraph graph using ordered data
-    gr <- graph.data.frame(d=er, vertices=get.data.frame(ig, what="vertices"), directed=TRUE)
+    gr <- igraph::graph_from_data_frame(d=er, vertices=as_data_frame(ig, what="vertices"), directed=TRUE)
     
     if(class(g)=="graphNEL"){
-        gr <- igraph.to.graphNEL(gr)
+        gr <- igraph::as_graphnel(gr)
     }
 
     return(gr)
